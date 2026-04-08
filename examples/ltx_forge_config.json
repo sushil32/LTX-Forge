@@ -1,0 +1,68 @@
+{
+  "components": [
+    {
+      "name": "ltx-core",
+      "kind": "core",
+      "path": "/models/LTX-2.3/transformer.safetensors",
+      "lora_paths": [
+        "/models/LTX-2.3/adapters/ltx_core_lora.safetensors"
+      ],
+      "output_stem": "ltx_core_int4"
+    },
+    {
+      "name": "text-encoder",
+      "kind": "text_encoder",
+      "path": "/models/LTX-2.3/text_encoder.safetensors",
+      "lora_paths": [
+        "/models/LTX-2.3/adapters/gemma_lora.safetensors"
+      ],
+      "output_stem": "text_encoder_int4"
+    },
+    {
+      "name": "vae",
+      "kind": "vae",
+      "path": "/models/LTX-2.3/vae.safetensors",
+      "output_stem": "vae_int8"
+    },
+    {
+      "name": "upscaler",
+      "kind": "upscaler",
+      "path": "/models/LTX-2.3/upscaler.safetensors",
+      "output_stem": "upscaler_int8"
+    }
+  ],
+  "quantization": {
+    "default_precision": "int4",
+    "attention_precision": "int8",
+    "output_precision": "fp16",
+    "sensitive_precision": "fp16",
+    "per_channel": true,
+    "channel_axis": 0
+  },
+  "pruning": {
+    "percentile": 0.01,
+    "min_ndim": 2
+  },
+  "diffusion": {
+    "source_scheduler": "ddpm",
+    "target_scheduler": "dpm_solver++",
+    "source_steps": 50,
+    "target_steps": 12
+  },
+  "runtime": {
+    "enable_flash_attention": true,
+    "enable_xformers": true,
+    "enable_kv_cache": true,
+    "enable_torch_compile": false
+  },
+  "packaging": {
+    "output_dir": "./artifacts/ltx_compressed",
+    "prefer_safetensors": true,
+    "save_analysis": true
+  },
+  "notes": [
+    "Quantize the LTX core aggressively while keeping sensitive and output layers in FP16.",
+    "Merge LoRA adapters before pruning and quantization so the exported bundle is self-contained.",
+    "Shift scheduler defaults from DDPM to DPM-Solver++ and target 12 denoising steps."
+  ]
+}
